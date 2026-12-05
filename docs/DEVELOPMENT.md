@@ -21,6 +21,19 @@ The **Android checks** GitHub workflow is manually triggered and requires no
 phone. It validates build/unit/lint gates, not NPU execution. No recurring hosted
 runner or automatic paid build is configured.
 
+## Releases
+
+`.github/workflows/release.yml` (manual only) calls the shared
+[`StoneHub/fdroid` android-release workflow](https://github.com/StoneHub/fdroid/blob/main/.github/workflows/android-release.yml).
+It builds the release APK, signs it with this app's own key (repo secrets
+`ANDROID_*`, kept in the MacBook Pro Keychain) and checks the signer against the
+pinned certificate, the versionName against the tag and the versionCode against
+the previous release. Run it on a branch for a dry run. A public release needs
+Monroe's go-ahead: then push a `vX.Y.Z` tag equal to `versionName` and run the
+workflow on that tag (`gh workflow run release.yml --ref vX.Y.Z`). Never replace
+the signing key once a release exists. `fastlane/metadata/android/en-US/` is the
+store listing for Monroe's F-Droid repo.
+
 ## Keep it current
 
 [The roadmap](ROADMAP.md) defines the current work.

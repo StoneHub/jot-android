@@ -1,0 +1,13 @@
+<p>Jot Model Lab is an evaluation app for local, hardware-accelerated dictation and text cleanup. It compares speech recognition models running on the phone's Qualcomm Hexagon NPU and tests an on-device language model that tidies up a transcript.</p>
+<p><b>Supported hardware:</b> the compiled models target the Snapdragon 8 Elite Gen 5 for Galaxy (SM8850). Other chipsets are not supported yet, and there is no CPU fallback for speech.</p>
+<p>What it does:</p>
+<ul>
+<li>Records up to 30 seconds of English speech, or uses a built-in synthetic example.</li>
+<li>Runs Whisper Base and Whisper Small on the same recording, three times each, and shows transcripts, cold and warm timings, and word error rate against optional expected text.</li>
+<li>Cleans up a chosen transcript with Qwen3 0.6B on the NPU and shows the result next to the original. Text is never inserted into another app.</li>
+<li>Optionally compares against the system's on-device speech recognizer.</li>
+<li>Imports a vocabulary list and opens session files exported from Jot for Mac.</li>
+<li>Saves results as JSON with text and timings, without audio.</li>
+</ul>
+<p>Prepare models downloads the pinned model files once (about 1.4 GB; use Wi-Fi). After that, speech and cleanup work offline. Recordings stay in memory, model files stay in app-private storage, and there is no telemetry or automatic upload.</p>
+<p>The app bundles Qualcomm's QAIRT runtime libraries and downloads Qualcomm AI Hub model files; their own licenses apply. This is a prototype for measuring models, not a finished dictation keyboard.</p>

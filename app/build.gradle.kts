@@ -39,6 +39,17 @@ kotlin {
     jvmToolchain(21)
 }
 
+// Fetch the pinned GenieX AAR before any build, so a clean checkout (such as the
+// release workflow) builds without running scripts/prepare-runtime.py by hand.
+val prepareRuntime by tasks.registering(Exec::class) {
+    val script = rootProject.file("scripts/prepare-runtime.py")
+    inputs.file(script)
+    outputs.file(rootProject.layout.buildDirectory.file("runtime/geniex-android-0.8.0.aar"))
+    workingDir = rootProject.projectDir
+    commandLine("python3", script.absolutePath)
+}
+tasks.named("preBuild") { dependsOn(prepareRuntime) }
+
 dependencies {
   // GenieX AAR prepared by scripts/prepare-runtime.py; its QAIRT libraries come from qnn-runtime.
   implementation(files("../build/runtime/geniex-android-0.8.0.aar"))
