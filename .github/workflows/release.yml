@@ -1,0 +1,22 @@
+# Releases go through the shared StoneHub/fdroid workflow, signed with this
+# app's own key. Manual only (AGENTS.md):
+#   Dry run (build, sign, check; no release): run this workflow on a branch.
+#   Release: push a vX.Y.Z tag equal to versionName, then run this workflow on
+#   that tag (gh workflow run release.yml --ref vX.Y.Z). Public releases need
+#   Monroe's go-ahead.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: StoneHub/fdroid/.github/workflows/android-release.yml@main
+    with:
+      cert-sha256: "96be604adc18710c990eaacaf62a050cb23bd828dbfe5cf95d635a324a64c25c"
+      java-version: "21"
+      asset-name: JotModelLab
+    secrets: inherit
