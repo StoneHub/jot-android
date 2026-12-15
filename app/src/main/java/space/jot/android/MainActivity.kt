@@ -111,13 +111,13 @@ class MainActivity : ComponentActivity() {
             Text("Results", style = MaterialTheme.typography.headlineSmall)
             if (state.results.isEmpty() && state.cleanupResult == null) Text("Run the example first, then try your own voice. Each model sees exactly the same recording.")
             state.results.forEach { result -> ResultPanel(result) {
-                OutlinedButton({ lab.editCleanup(result.text) }, enabled = !state.busy && !state.recording) { Text("Use for cleanup") }
+                OutlinedButton({ lab.selectCleanup(result.text) }, enabled = !state.busy && !state.recording) { Text("Use for cleanup") }
             } }
             state.cleanupResult?.let { ResultPanel(it) {} }
             HorizontalDivider()
             Text(state.environment, style = MaterialTheme.typography.bodySmall)
             Text("NPU results require the Qualcomm backend to complete. CPU fallback is disabled for speech; cleanup is pinned to QAIRT / NPU. Audio preprocessing and token handling use the CPU.", style = MaterialTheme.typography.bodySmall)
-            OutlinedButton({ export.launch("jot-model-lab-results.json") }, enabled = !state.busy && (state.results.isNotEmpty() || state.cleanupResult != null)) { Text("Save results") }
+            OutlinedButton({ export.launch("jot-model-lab-results.json") }, enabled = !state.busy && !state.recording && (state.results.isNotEmpty() || state.cleanupResult != null)) { Text("Save results") }
             Text("Saved results include text and timings, but no audio. Nothing is uploaded automatically.", style = MaterialTheme.typography.bodySmall)
         }
     }
