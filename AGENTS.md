@@ -3,7 +3,7 @@
 Read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before changing models, build tooling,
 maintenance workflows or releases. Keep substantial decisions and unfinished work
 in this repository's issues. On Monroe's machine, apply his existing development
-preferences in `/Users/monroe/.codex/DEVELOPMENT.md` when that file is available.
+preferences in `~/.codex/DEVELOPMENT.md` when that file is available.
 
 - Primary neural inference requires verified Qualcomm HTP/NPU execution. CPU audio
   preparation and decoding control are expected; fallback changes require an
