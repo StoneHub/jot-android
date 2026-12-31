@@ -11,7 +11,11 @@ import java.nio.*
 data class SpeechRun(val text: String, val loadMs: Long, val featureMs: Long, val inferenceMs: Long, val tokens: Int, val truncated: Boolean, val evidence: String)
 
 /** Qualcomm's SHA Whisper graph contract, with CPU execution explicitly prohibited. */
-class WhisperNpu(private val context: Context, private val directory: File) : AutoCloseable {
+class WhisperNpu(
+    private val context: Context,
+    private val directory: File,
+    private val enableProfiling: Boolean = false
+) : AutoCloseable {
     private val env = OrtEnvironment.getEnvironment()
     private val encoder: OrtSession
     private val decoder: OrtSession
@@ -32,9 +36,12 @@ class WhisperNpu(private val context: Context, private val directory: File) : Au
         val devices = env.epDevices.filter { it.epName == "QNNExecutionProvider" }
         check(devices.isNotEmpty()) { "Qualcomm HTP provider unavailable; CPU fallback is disabled." }
         fun open(name: String): OrtSession = OrtSession.SessionOptions().use { options ->
-            options.addExecutionProvider(devices, mapOf("backend_path" to "${context.applicationInfo.nativeLibraryDir}/libQnnHtp.so", "profiling_level" to "basic", "profiling_file_path" to File(context.filesDir, "${directory.name}-$name-qnn.csv").path, "htp_performance_mode" to "balanced"))
+            val profileCsv = if (enableProfiling) File(context.filesDir, "${directory.name}-$name-qnn.csv").path else null
+            options.addExecutionProvider(devices, qnnProviderOptions(context.applicationInfo.nativeLibraryDir, profileCsv))
             options.addConfigEntry("session.disable_cpu_ep_fallback", "1")
-            options.enableProfiling(File(context.filesDir, "${directory.name}-$name-profile").path)
+            if (enableProfiling) {
+                options.enableProfiling(File(context.filesDir, "${directory.name}-$name-profile").path)
+            }
             env.createSession(File(directory, "$name.onnx").path, options)
         }
         encoder = open("encoder")
@@ -57,6 +64,7 @@ class WhisperNpu(private val context: Context, private val directory: File) : Au
             val generated = mutableListOf<Int>()
             var token = 50258; var ended = false
             try {
+                // 199 decode steps against Qualcomm's static 200-wide SHA Whisper attention mask.
                 for (position in 0 until 199) {
                     check(!cancelled()) { "Cancelled" }
                     val inputs = mutableMapOf<String, OnnxTensor>()
@@ -86,7 +94,8 @@ class WhisperNpu(private val context: Context, private val directory: File) : Au
                 val bytes = java.io.ByteArrayOutputStream()
                 generated.forEach { id -> tokens[id]?.codePoints()?.forEach { c -> bytes.write(inverseBytes[c] ?: error("Invalid tokenizer byte")) } }
                 return SpeechRun(bytes.toByteArray().toString(Charsets.UTF_8).trim(), loadMs, featureMs, SystemClock.elapsedRealtime() - start, generated.size, !ended,
-                    "QNN HTP encoder + decoder completed; CPU fallback disabled. ORT profiles saved locally.")
+                    if (enableProfiling) "QNN HTP encoder + decoder completed; CPU fallback disabled. ORT profiles saved locally."
+                    else "QNN HTP encoder + decoder completed; CPU fallback disabled.")
             } finally { if (previous == null) cache.values.forEach { it.close() }; previous?.close() }
         } }
     }
@@ -98,5 +107,16 @@ class WhisperNpu(private val context: Context, private val directory: File) : Au
         return OnnxTensor.createTensor(env, buffer, shape, OnnxJavaType.FLOAT16)
     }
     override fun close() { encoder.close(); decoder.close() }
-    companion object { private var registered = false }
+    companion object {
+        private var registered = false
+
+        internal fun qnnProviderOptions(nativeLibraryDir: String, profileCsvPath: String?): Map<String, String> = buildMap {
+            put("backend_path", "$nativeLibraryDir/libQnnHtp.so")
+            put("htp_performance_mode", "balanced")
+            if (profileCsvPath != null) {
+                put("profiling_level", "basic")
+                put("profiling_file_path", profileCsvPath)
+            }
+        }
+    }
 }

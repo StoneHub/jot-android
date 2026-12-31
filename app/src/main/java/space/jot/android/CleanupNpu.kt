@@ -32,7 +32,8 @@ class CleanupNpu(private val context: Context, private val directory: File) {
             engine.getJSONObject("backend").put("extensions", File(directory, "htp_backend_ext_config.json").path)
             val binaries = engine.getJSONObject("model").getJSONObject("binary").getJSONArray("ctx-bins")
             for (i in 0 until binaries.length()) binaries.put(i, File(directory, binaries.getString(i)).path)
-            val config = File(directory, "jot-genie-config.json").apply { writeText(original.toString()) }
+            val config = File(directory, "jot-genie-config.json")
+            writeTextIfChanged(config, original.toString())
             wrapper = LlmWrapper.builder().llmCreateInput(LlmCreateInput(
                 model_path = config.path, tokenizer_path = File(directory, "tokenizer.json").path,
                 config = ModelConfig(nCtx = 0, nGpuLayers = 0, nThreads = 2, power_mode = "balanced",
@@ -68,5 +69,13 @@ class CleanupNpu(private val context: Context, private val directory: File) {
             else CleanupChecks.warning(source, text))
     }
     fun close() { wrapper?.close(); wrapper = null }
-    companion object { private var registered = false }
+    companion object {
+        private var registered = false
+
+        internal fun writeTextIfChanged(file: File, content: String): Boolean {
+            if (file.isFile && runCatching { file.readText() }.getOrNull() == content) return false
+            file.writeText(content)
+            return true
+        }
+    }
 }

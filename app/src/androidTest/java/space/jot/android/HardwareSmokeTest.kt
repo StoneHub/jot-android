@@ -36,7 +36,7 @@ class HardwareSmokeTest {
         val results = JSONArray()
         for (model in ModelCatalog.speech) {
             assertTrue("Model must be seeded or downloaded: ${model.id}", files.ready(model))
-            WhisperNpu(app, files.speech(model)).use { engine ->
+            WhisperNpu(app, files.speech(model), enableProfiling = true).use { engine ->
                 val run = engine.transcribe(audio)
                 results.put(JSONObject().put("model", model.id).put("text", run.text).put("loadMs", run.loadMs).put("featureMs", run.featureMs).put("inferenceMs", run.inferenceMs).put("hardware", run.evidence))
                 File(app.filesDir, "npu-smoke.json").writeText(results.toString(2))

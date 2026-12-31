@@ -63,8 +63,11 @@ accelerator is unverified. It may reject recorded audio.
 - Model weights occupy about **1.6 GB** unpacked. The diagnostic build also ships
   vendor runtime libraries; this is an evaluation app, not a final lightweight
   distribution.
-- Timings include basic vendor profiling. PSS is app process memory; battery and
-  thermal readings are whole-phone snapshots, not app-attributed energy usage.
+- Speech runs in the lab run without vendor profiling by default (pass
+  `enableProfiling = true` or run `HardwareSmokeTest` to capture ORT/QNN
+  profiles; earlier `VALIDATION.md` timings included basic profiling). PSS is
+  app process memory; battery and thermal readings are whole-phone snapshots,
+  not app-attributed energy usage.
 - Successful synthetic inference proves execution, not microphone quality,
   accuracy across accents/noise, sustained battery efficiency or safe cleanup.
   Test names, numbers, negations, fragments, long thoughts and noisy speech.
