@@ -64,7 +64,7 @@ class WhisperNpu(
             val generated = mutableListOf<Int>()
             var token = 50258; var ended = false
             try {
-                // Qualcomm's static-shape SHA Whisper decoder fixes attention_mask / KV cache to 200 positions (0..198).
+                // 199 decode steps against Qualcomm's static 200-wide SHA Whisper attention mask.
                 for (position in 0 until 199) {
                     check(!cancelled()) { "Cancelled" }
                     val inputs = mutableMapOf<String, OnnxTensor>()

@@ -46,7 +46,14 @@ class ModelLogicTest {
         try {
             val file = java.io.File(dir, "jot-genie-config.json")
             assertTrue(CleanupNpu.writeTextIfChanged(file, """{"v":1}"""))
+            val oldStamp = 1_700_000_000_000L
+            assertTrue(file.setLastModified(oldStamp))
             assertFalse(CleanupNpu.writeTextIfChanged(file, """{"v":1}"""))
+            assertEquals(oldStamp, file.lastModified())
+            assertTrue(CleanupNpu.writeTextIfChanged(file, """{"v":2}"""))
+            assertEquals("""{"v":2}""", file.readText())
+            // Corrupted / invalid UTF-8 existing config is repaired on next load.
+            file.writeBytes(byteArrayOf(0xFF.toByte(), 0xFE.toByte(), 0x00))
             assertTrue(CleanupNpu.writeTextIfChanged(file, """{"v":2}"""))
             assertEquals("""{"v":2}""", file.readText())
         } finally {
