@@ -30,4 +30,27 @@ class ModelLogicTest {
         ByteBuffer.wrap(wave).order(ByteOrder.LITTLE_ENDIAN).putInt(24, 48000)
         assertThrows(IllegalArgumentException::class.java) { PcmWave.decode(wave) }
     }
+    @Test fun whisperQnnOptionsOmitProfilingUnlessRequested() {
+        val disabled = WhisperNpu.qnnProviderOptions("/app/lib/arm64", profileCsvPath = null)
+        assertEquals("/app/lib/arm64/libQnnHtp.so", disabled["backend_path"])
+        assertEquals("balanced", disabled["htp_performance_mode"])
+        assertFalse(disabled.containsKey("profiling_level"))
+        assertFalse(disabled.containsKey("profiling_file_path"))
+
+        val enabled = WhisperNpu.qnnProviderOptions("/app/lib/arm64", profileCsvPath = "/data/files/qnn.csv")
+        assertEquals("basic", enabled["profiling_level"])
+        assertEquals("/data/files/qnn.csv", enabled["profiling_file_path"])
+    }
+    @Test fun cleanupConfigSkipsRewriteWhenUnchanged() {
+        val dir = java.nio.file.Files.createTempDirectory("jot-cleanup-config").toFile()
+        try {
+            val file = java.io.File(dir, "jot-genie-config.json")
+            assertTrue(CleanupNpu.writeTextIfChanged(file, """{"v":1}"""))
+            assertFalse(CleanupNpu.writeTextIfChanged(file, """{"v":1}"""))
+            assertTrue(CleanupNpu.writeTextIfChanged(file, """{"v":2}"""))
+            assertEquals("""{"v":2}""", file.readText())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }
