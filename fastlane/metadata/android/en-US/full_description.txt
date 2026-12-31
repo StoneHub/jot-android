@@ -6,7 +6,6 @@
 <li>Runs Whisper Base and Whisper Small on the same recording, three times each, and shows transcripts, cold and warm timings, and word error rate against optional expected text.</li>
 <li>Cleans up a chosen transcript with Qwen3 0.6B on the NPU and shows the result next to the original. Text is never inserted into another app.</li>
 <li>Optionally compares against the system's on-device speech recognizer.</li>
-<li>Imports a vocabulary list and opens session files exported from Jot for Mac.</li>
 <li>Saves results as JSON with text and timings, without audio.</li>
 </ul>
 <p>Prepare models downloads the pinned model files once (about 1.4 GB; use Wi-Fi). After that, speech and cleanup work offline. Recordings stay in memory, model files stay in app-private storage, and there is no telemetry or automatic upload.</p>
